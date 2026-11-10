@@ -1,5 +1,6 @@
 package com.finance.finance_api.controller;
 
+import com.finance.finance_api.model.Transaction;
 import com.finance.finance_api.dto.TransactionRequestDTO;
 import com.finance.finance_api.dto.TransactionResponseDTO;
 import com.finance.finance_api.service.TransactionService;
@@ -7,6 +8,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import java.net.URI;
 import java.util.List;
@@ -14,6 +18,12 @@ import java.util.List;
 @RestController 
 @RequestMapping("/transactions")
 public class TransactionController {
+
+    @DeleteMapping 
+    public ResponseEntity<Void> deleteTransaction(@PathVariable Long id) {
+        transactionService.deleteTransaction(id);
+        return ResponseEntity.noContent().build();
+    }
     
     private final TransactionService transactionService;
     public TransactionController(TransactionService transactionService) {
@@ -49,5 +59,16 @@ public class TransactionController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         transactionService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping
+    public ResponseEntity<List<TransactionResponseDTO>> getAllTransactions() {
+        List<Transaction> transactions = transactionService.getAllTransactions();
+        
+        List<TransactionResponseDTO> responseDTOs = transactions.stream()
+                .map(TransactionResponseDTO::new)
+                .toList();
+                
+        return ResponseEntity.ok(responseDTOs);
     }
 }
