@@ -8,11 +8,17 @@ import com.finance.finance_api.model.User;
 import com.finance.finance_api.repository.CategoryRepository;
 import com.finance.finance_api.repository.TransactionRepository;
 import com.finance.finance_api.repository.UserRepository;
+import com.finance.finance_api.dto.TransactionSummaryDTO;
+
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.math.BigDecimal;
 
 @Service 
 public class TransactionService {
@@ -21,12 +27,6 @@ public class TransactionService {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
 
-    public void deleteTransaction(Long id) {
-        Transaction transaction = transactionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Transaction not found with id: " + id));
-
-        transactionRepository.delete(transaction);
-    }
 
     public TransactionService(TransactionRepository transactionRepository, UserRepository userRepository, CategoryRepository categoryRepository) {
         this.transactionRepository = transactionRepository;
@@ -49,7 +49,7 @@ public class TransactionService {
         transaction.setDescription(dto.description());
         transaction.setAmount(dto.amount());
         transaction.setType(dto.type());
-        transaction.setDateTime(LocalDateTime.now());
+        transaction.setDateTime(dto.dateTime());
         transaction.setUser(user);
         transaction.setCategory(category);
 
@@ -69,11 +69,11 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
-    public List<TransactionResponseDTO> findByUserId(Long userId) {
-        return transactionRepository.findByUserId(userId)
-                .stream()
-                .map(TransactionResponseDTO::new)
-                .toList();
+    public List<TransactionResponseDTO> findAll() {
+        return transactionRepository.findAll()
+        .stream()
+        .map(TransactionResponseDTO::new)
+        .toList();
     }
 
     @Transactional
@@ -83,8 +83,22 @@ public class TransactionService {
         }
         transactionRepository.deleteById(id);
     }
+    
+    @Transactional(readOnly = true)
+    public TransactionSummaryDTO getSummary(Long userId){
+        if(!userRepository.existsById(userId)){
+            throw new RuntimeException("User not found with id: " + userId);
+        }
+        BigDecimal income= transactionRepository.sumIncomeByUserId(userId);
+        BigDecimal expense = transactionRepository.sumExpenseByUserId(userId);
+        BigDecimal balance = income.subtract(expense);
 
-    public List<Transaction> getAllTransactions() {
-        return transactionRepository.findAll();
+        return new TransactionSummaryDTO(income, expense, balance);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TransactionResponseDTO> findByUserId(Long userId, Pageable pageable) {
+        return transactionRepository.findByUserId(userId, pageable)
+                .map(TransactionResponseDTO::new);
     }
 }

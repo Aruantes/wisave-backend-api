@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public record TransactionRequestDTO (
     @NotBlank(message = "Description cannot be empty")
@@ -25,5 +26,8 @@ public record TransactionRequestDTO (
     Long userId,
 
     @NotNull(message = "Category ID is required.")
-    Long categoryId
+    Long categoryId,
+
+    @NotNull(message = "Date and time is required.")
+    LocalDateTime dateTime
 ){}

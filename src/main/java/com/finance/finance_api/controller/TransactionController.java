@@ -4,13 +4,21 @@ import com.finance.finance_api.model.Transaction;
 import com.finance.finance_api.dto.TransactionRequestDTO;
 import com.finance.finance_api.dto.TransactionResponseDTO;
 import com.finance.finance_api.service.TransactionService;
+import com.finance.finance_api.dto.TransactionSummaryDTO;
 import jakarta.validation.Valid;
+
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 
 import java.net.URI;
 import java.util.List;
@@ -21,7 +29,7 @@ public class TransactionController {
 
     @DeleteMapping 
     public ResponseEntity<Void> deleteTransaction(@PathVariable Long id) {
-        transactionService.deleteTransaction(id);
+        transactionService.delete(id);
         return ResponseEntity.noContent().build();
     }
     
@@ -50,8 +58,10 @@ public class TransactionController {
     }
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<TransactionResponseDTO>> findByUserId(@PathVariable Long userId) {
-        List<TransactionResponseDTO> transactions = transactionService.findByUserId(userId);
+    public ResponseEntity<Page<TransactionResponseDTO>> getByUserId(@PathVariable Long userId,
+        @PageableDefault (page = 0, size = 10, sort = "dateTime", direction = Sort.Direction.DESC) Pageable pageable){
+        
+        Page<TransactionResponseDTO> transactions = transactionService.findByUserId(userId, pageable);
         return ResponseEntity.ok(transactions);
     }
 
@@ -63,12 +73,14 @@ public class TransactionController {
 
     @GetMapping
     public ResponseEntity<List<TransactionResponseDTO>> getAllTransactions() {
-        List<Transaction> transactions = transactionService.getAllTransactions();
-        
-        List<TransactionResponseDTO> responseDTOs = transactions.stream()
-                .map(TransactionResponseDTO::new)
-                .toList();
-                
+        List<TransactionResponseDTO> responseDTOs = transactionService.findAll();
         return ResponseEntity.ok(responseDTOs);
     }
+
+    @GetMapping("/summary/{userId}")
+    public ResponseEntity<TransactionSummaryDTO> getSummary(@PathVariable Long userId) {
+        TransactionSummaryDTO summary = transactionService.getSummary(userId);
+        return ResponseEntity.ok(summary);
+    }
+
 }
