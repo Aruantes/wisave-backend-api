@@ -4,10 +4,10 @@ import com.finance.finance_api.dto.CategoryRequestDTO;
 import com.finance.finance_api.dto.CategoryResponseDTO;
 import com.finance.finance_api.model.Category;
 import com.finance.finance_api.service.CategoryService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -15,13 +15,16 @@ import java.util.List;
 @RequestMapping ("/categories")
 public class CategoryController {
     
-    @Autowired
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
+
+    public CategoryController(CategoryService categoryService) {
+        this.categoryService = categoryService;
+    }
 
     @PostMapping
-    public ResponseEntity<CategoryResponseDTO> createCategory(@RequestBody CategoryRequestDTO data){
-       Category nerCategory = categoryService.createCategory(data);
-       return ResponseEntity.status(HttpStatus.CREATED).body(new CategoryResponseDTO(nerCategory));
+    public ResponseEntity<CategoryResponseDTO> createCategory(@Valid @RequestBody CategoryRequestDTO data){
+       Category newCategory = categoryService.createCategory(data);
+       return ResponseEntity.status(HttpStatus.CREATED).body(new CategoryResponseDTO(newCategory));
     }
 
     @GetMapping 

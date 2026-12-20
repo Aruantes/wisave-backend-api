@@ -1,20 +1,22 @@
 package com.finance.finance_api.dto;
 
-public class CategoryRequestDTO {
-    private String name;
-    private String type;
-    private String hexColor;
-    private Boolean essential;
+import com.finance.finance_api.model.TransactionType;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-    public String getName() {return name;}
-    public void setName(String name) {this.name = name;}
+public record CategoryRequestDTO (
+    @NotBlank(message = "Name is required")
+    @Size(max = 100, message = "Name must not exceed 100 characters")
+    String name,
+
+    @NotNull(message = "Type is required")
+    TransactionType type,
+   
     
-    public String getType() {return type;}
-    public void setType(String type) {this.type = type;}
-    
-    public String getHexColor() {return hexColor;}
-    public void setHexColor(String hexColor) {this.hexColor = hexColor;}
-    
-    public Boolean getEssential() {return essential;}
-    public void setEssential(Boolean essential) {this.essential = essential;}
-}
+    @Pattern(regexp = "^#([A-Fa-f0-9]{6})$", message = "The color must be in hexadecimal format (ex: #FF5733)")
+    String hexColor,
+
+    Boolean essential
+){}
