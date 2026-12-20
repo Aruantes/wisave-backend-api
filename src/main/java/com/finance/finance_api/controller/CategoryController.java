@@ -11,10 +11,10 @@ import jakarta.validation.Valid;
 
 import java.util.List;
 
-@RestController 
-@RequestMapping ("/categories")
+@RestController
+@RequestMapping("/categories")
 public class CategoryController {
-    
+
     private final CategoryService categoryService;
 
     public CategoryController(CategoryService categoryService) {
@@ -22,12 +22,12 @@ public class CategoryController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoryResponseDTO> createCategory(@Valid @RequestBody CategoryRequestDTO data){
-       Category newCategory = categoryService.createCategory(data);
-       return ResponseEntity.status(HttpStatus.CREATED).body(new CategoryResponseDTO(newCategory));
+    public ResponseEntity<CategoryResponseDTO> createCategory(@Valid @RequestBody CategoryRequestDTO data) {
+        Category newCategory = categoryService.createCategory(data);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new CategoryResponseDTO(newCategory));
     }
 
-    @GetMapping 
+    @GetMapping
     public ResponseEntity<List<CategoryResponseDTO>> getAllCategories() {
         List<CategoryResponseDTO> responseDTOs = categoryService.getAllCategories().stream()
                 .map(CategoryResponseDTO::new)

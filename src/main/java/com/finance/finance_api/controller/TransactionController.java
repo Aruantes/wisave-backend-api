@@ -23,17 +23,18 @@ import org.springframework.data.web.PageableDefault;
 import java.net.URI;
 import java.util.List;
 
-@RestController 
+@RestController
 @RequestMapping("/transactions")
 public class TransactionController {
 
-    @DeleteMapping 
+    @DeleteMapping
     public ResponseEntity<Void> deleteTransaction(@PathVariable Long id) {
         transactionService.delete(id);
         return ResponseEntity.noContent().build();
     }
-    
+
     private final TransactionService transactionService;
+
     public TransactionController(TransactionService transactionService) {
         this.transactionService = transactionService;
     }
@@ -59,8 +60,8 @@ public class TransactionController {
 
     @GetMapping("/user/{userId}")
     public ResponseEntity<Page<TransactionResponseDTO>> getByUserId(@PathVariable Long userId,
-        @PageableDefault (page = 0, size = 10, sort = "dateTime", direction = Sort.Direction.DESC) Pageable pageable){
-        
+            @PageableDefault(page = 0, size = 10, sort = "dateTime", direction = Sort.Direction.DESC) Pageable pageable) {
+
         Page<TransactionResponseDTO> transactions = transactionService.findByUserId(userId, pageable);
         return ResponseEntity.ok(transactions);
     }

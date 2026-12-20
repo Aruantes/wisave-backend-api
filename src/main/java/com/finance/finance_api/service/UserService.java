@@ -8,38 +8,42 @@ import com.finance.finance_api.model.User;
 import com.finance.finance_api.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class UserService {
     
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
     public UserResponseDTO register(UserRequestDTO dto) {
-        
+        String normalizedEmail = dto.email().strip().toLowerCase(Locale.ROOT);
     //impede a duplicidade de email no banco de dados
-        if (userRepository.existsByEmail(dto.email())) {
-            throw new DuplicateEmailException("Email already exists: " + dto.email());
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new DuplicateEmailException("Email already exists: " + normalizedEmail);
         }
 
         //converte o DTO para a entidade User jpa
         User user = new User();
         user.setName(dto.name());
-        user.setEmail(dto.email());
-        user.setPasswordHash(dto.password());
+        user.setEmail(normalizedEmail);
+        user.setPasswordHash(passwordEncoder.encode(dto.password()));
 
         User savedUser = userRepository.save(user);
 
         return new UserResponseDTO(savedUser);
     }
 
-    @Transactional 
+    @Transactional (readOnly = true)
     public UserResponseDTO findById(Long id) {
        User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
