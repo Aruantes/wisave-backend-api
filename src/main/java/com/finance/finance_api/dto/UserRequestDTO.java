@@ -4,6 +4,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.util.Locale;
+
 public record UserRequestDTO (
     //não pode estar em banco
     @NotBlank(message = "Name is required.")
@@ -20,4 +22,10 @@ public record UserRequestDTO (
     @Size(min = 6, message = "Password must be at least 6 characters long.")
     String password
 
-){}
+){
+    public UserRequestDTO {
+        if (email != null) {
+            email = email.strip().toLowerCase(Locale.ROOT);
+        }
+    }
+}
